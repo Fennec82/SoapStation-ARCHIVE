@@ -1,70 +1,22 @@
-// Portable item-based laptop
-
-/obj/item/laptop
-	name		= "laptop computer"
-	desc		= "A portable computer. It is closed."
-	icon		= 'icons/obj/computer3.dmi' // Let's recycle the icons from computer3, they are decent.
-	icon_state	= "laptop-closed"
-	item_state	= "laptop-inhand"
-	w_class		= 3
-	var/obj/machinery/modular_computer/laptop/stored_computer = null
-
-/obj/item/laptop/verb/open_computer()
-	set name = "Open Laptop"
-	set category = "Object"
-	set src in view(1)
-
-	if(usr.stat || usr.restrained() || usr.lying || !istype(usr, /mob/living))
-		usr << "<span class='warning'>You can't do that.</span>"
-		return
-
-	if(!Adjacent(usr))
-		usr << "You can't reach it."
-		return
-
-	if(!istype(loc,/turf))
-		usr << "[src] is too bulky!  You'll have to set it down."
-		return
-
-	if(!stored_computer)
-		if(contents.len)
-			for(var/obj/O in contents)
-				O.loc = loc
-		usr << "\The [src] crumbles to pieces."
-		spawn(5)
-			qdel(src)
-		return
-
-	stored_computer.loc = loc
-	stored_computer.stat &= ~MAINT
-	stored_computer.update_icon()
-	stored_computer.open = 1
-	loc = stored_computer
-	usr << "You open \the [src]."
-
-
-/obj/item/laptop/AltClick()
-	if(Adjacent(usr))
-		open_computer()
-
-
-// Laptop itself
-
-// Defaults in here are for laptops, and are overriden for stationbound consoles.
+// Modular Computer - device that runs various programs and operates with hardware
+// DO NOT SPAWN THIS TYPE. Use /laptop/ or /console/ instead.
 /obj/machinery/modular_computer/
-	name = "laptop computer"
-	desc = "A portable computer."
+	name = "modular computer"
+	desc = "An advanced computer"
 
-	var/open = 1											// Whether the laptop is open.
-	var/enabled = 1											// Whether the laptop is turned on.
+	var/open = 1											// Whether the computer is open. (0 = "low power" mode)
+	var/enabled = 1											// Whether the computer is turned on.
 	var/datum/computer_file/program/active_program = null	// A currently active program running on the computer.
-	var/obj/item/laptop/portable = null						// Portable version of this computer, dropped on alt-click to allow transport. Used by laptops.
-	var/battery_powered = 1									// Whether computer shuold be battery powered.
+	var/battery_powered = 0									// Whether computer should be battery powered. It is set automatically
 	use_power = 0
 
-	icon = 'icons/obj/computer3.dmi'
+	// Modular computers can run on various devices. Each DEVICE (Laptop, Console, Tablet,..)
+	// must have it's own DMI file. Icon states must be called exactly the same in all files, but may look differently
+	// If you create a program which is limited to Laptops and Consoles you don't have to add it's icon_state overlay for Tablets too, for example.
+
+	icon = 'icons/obj/computer.dmi'
 	icon_state = "laptop-open"
-	var/icon_state_unpowered = "laptop-open"				// Icon state when the computer is turned off
+	var/icon_state_unpowered = null							// Icon state when the computer is turned off
 	var/icon_state_menu = "menu"							// Icon state overlay when the computer is turned on, but no program is loaded that would override the screen.
 
 	// Important hardware (must be installed for computer to work)
@@ -74,54 +26,9 @@
 	// Optional hardware (improves functionality, but is not critical for computer to work)
 	var/datum/computer_hardware/tesla_link/tesla_link		// Tesla Link component of this computer. Allows remote charging from nearest APC.
 	var/datum/computer_hardware/card_slot/card_slot			// ID Card slot component of this computer. Mostly for HoP modification console that needs ID slot for modification.
+	var/datum/computer_hardware/nano_printer/nano_printer	// Nano Printer component of this computer, for your everyday paperwork needs.
 
-/obj/machinery/modular_computer/laptop/update_icon()
-	icon_state = icon_state_unpowered
 
-	overlays.Cut()
-	if(!enabled)
-		return
-	if(active_program)
-		overlays.Add(active_program.laptop_icon_state ? active_program.laptop_icon_state : icon_state_menu)
-	else
-		overlays.Add(icon_state_menu)
-
-// Close the computer. collapsing it into movable item that can't be used.
-/obj/machinery/modular_computer/laptop/verb/close_computer()
-	set name = "Close Laptop"
-	set category = "Object"
-	set src in view(1)
-
-	if(usr.stat || usr.restrained() || usr.lying || !istype(usr, /mob/living))
-		usr << "<span class='warning'>You can't do that.</span>"
-		return
-
-	if(!Adjacent(usr))
-		usr << "<span class='warning'>You can't reach it.</span>"
-		return
-
-	close_laptop(usr)
-
-/obj/machinery/modular_computer/laptop/proc/close_laptop(mob/user = null)
-	if(istype(loc,/obj/item/laptop))
-		return
-	if(!istype(loc,/turf))
-		return
-
-	if(!portable)
-		portable=new
-		portable.stored_computer = src
-
-	portable.loc = loc
-	loc = portable
-	stat |= MAINT
-	if(user)
-		user << "You close \the [src]."
-	open = 0
-
-/obj/machinery/modular_computer/laptop/AltClick()
-	if(Adjacent(usr))
-		close_laptop()
 
 // Eject ID card from computer, if it has ID slot with card inside.
 /obj/machinery/modular_computer/verb/eject_id()
@@ -204,7 +111,6 @@
 		var/list/program = list()
 		program["name"] = P.filename
 		program["desc"] = P.filedesc
-		program["icon_link"] = P.fileicon
 		programs.Add(list(program))
 
 	data["programs"] = programs
@@ -224,6 +130,9 @@
 		user << "You press the power button and start up \the [src]"
 		enabled = 1
 		update_icon()
+		ui_interact(user)
+	else // Unpowered
+		user << "You press the power button but \the [src] does not respond."
 
 // Process currently calls handle_power(), may be expanded in future if more things are added.
 /obj/machinery/modular_computer/process()
@@ -234,6 +143,8 @@
 	if(active_program && active_program.requires_ntnet && !get_ntnet_status(active_program.requires_ntnet_feature)) // Active program requires NTNet to run but we've just lost connection. Crash.
 		kill_program(1)
 		visible_message("<span class='danger'>\The [src]'s screen briefly freezes and then shows \"NETWORK ERROR - NTNet connection lost. Please retry. If problem persists contact your system administrator.\" error.</span>")
+
+	battery_powered = battery ? 1 : 0
 
 	handle_power() // Handles all computer power interaction
 
@@ -373,7 +284,10 @@
 
 // Modular computers can have battery in them, we handle power in previous proc, so prevent this from messing it up for us.
 /obj/machinery/modular_computer/power_change()
-	return
+	if(battery_powered)
+		return
+	else
+		..()
 
 /obj/machinery/modular_computer/attackby(var/obj/item/weapon/W as obj, var/mob/user as mob)
 	if(istype(W, /obj/item/weapon/card/id)) // ID Card, try to insert it.
