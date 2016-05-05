@@ -1,3 +1,21 @@
+//////////////////////Custom Soap\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+/obj/item/weapon/soap/fluff/hugo_soap
+	desc = "One true soap to rule them all."
+	icon_state = "golden_soap"
+	icon = 'icons/obj/custom_items.dmi'
+
+/obj/item/weapon/soap/fluff/innerwulf
+	desc = "Smells like justice."
+	icon_state = "innerwulf"
+	icon = 'icons/obj/custom_items.dmi'
+
+/obj/item/weapon/soap/fluff/cebu //Donated $20 :D
+	desc = "Can anyone else smell blue?"
+	icon = 'icons/obj/custom_items.dmi'
+	icon_state = "cebu"
+	item_state = "cebu"
+
 /obj/item/clothing/suit/storage/toggle/brown_jacket/cebrutis
 	name = "Dylan's Jacket"
 	desc = "A brown leather coat. The letters NT are proudly displayed on the back."
@@ -21,12 +39,3 @@
 	dat = "In the notebook there are numerous drawings of various crew-mates, locations, and scenes on the ship. They are of fairly good quality."
 	author = "Factory"
 	title = "Factory's sketchbook"
-
-/obj/item/clothing/accessory/fluff/RadiantFlash
-	name = "Zahirn Pendant"
-	desc = "This Pendant bears the symbol of the Zahirn Clan, A sub protectorate of the Kaytam Clan."
-	icon = 'icons/obj/custom_items.dmi'
-	icon_state = "vasharr_pendant"
-	item_state = "vasharr_pendant"
-	w_class = 2
-	slot_flags = SLOT_MASK | SLOT_TIE

@@ -142,9 +142,9 @@
 
 	if(blind)
 		if(eye_blind)
-			blind.invisibility = 0
+			blind.layer = 18
 		else
-			blind.invisibility = 101
+			blind.layer = 0
 			if (disabilities & NEARSIGHTED)
 				client.screen += global_hud.vimpaired
 			if (eye_blurry)

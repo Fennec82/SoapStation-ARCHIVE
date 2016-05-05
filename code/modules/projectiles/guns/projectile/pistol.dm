@@ -30,7 +30,7 @@
 		return 1
 
 /obj/item/weapon/gun/projectile/sec
-	name = ".NT Mk58"
+	name = ".45 pistol"
 	desc = "The NT Mk58 is a cheap, ubiquitous sidearm, produced by a NanoTrasen subsidiary. Found pretty much everywhere humans are. Uses .45 rounds."
 	icon_state = "secguncomp"
 	magazine_type = /obj/item/ammo_magazine/c45m/flash
@@ -40,17 +40,12 @@
 	load_method = MAGAZINE
 
 /obj/item/weapon/gun/projectile/sec/flash
-	name = "NT Mk58 signal pistol"
-
-/obj/item/weapon/gun/projectile/sec/rubber
-	name = "NT Mk58"
-	magazine_type = /obj/item/ammo_magazine/c45m/rubber
+	name = ".45 signal pistol"
 
 /obj/item/weapon/gun/projectile/sec/wood
 	desc = "The NT Mk58 is a cheap, ubiquitous sidearm, produced by a NanoTrasen subsidiary. This one has a sweet wooden grip. Uses .45 rounds."
-	name = "custom NT Mk58"
+	name = "custom .45 Pistol"
 	icon_state = "secgundark"
-	magazine_type = /obj/item/ammo_magazine/c45m/rubber
 
 /obj/item/weapon/gun/projectile/sec/hop
 	name = "\improper NT Mk58 signal pistol"

@@ -62,9 +62,9 @@ using /datum/datacore/proc/manifest_inject( ), or manifest_insert( )
 */
 
 var/global/list/PDA_Manifest = list()
+var/global/ManifestJSON
 
-
-/datum/datacore/proc/get_manifest_list()
+/datum/datacore/proc/get_manifest_json()
 	if(PDA_Manifest.len)
 		return
 	var/heads[0]
@@ -114,7 +114,7 @@ var/global/list/PDA_Manifest = list()
 			department = 1
 			if(depthead && sci.len != 1)
 				sci.Swap(1,sci.len)
-
+				
 		if(real_rank in cargo_positions)
 			car[++car.len] = list("name" = name, "rank" = rank, "active" = isactive)
 			department = 1
@@ -146,6 +146,7 @@ var/global/list/PDA_Manifest = list()
 		"bot" = bot,\
 		"misc" = misc\
 		)
+	ManifestJSON = list2json(PDA_Manifest)
 	return
 
 

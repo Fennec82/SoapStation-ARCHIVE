@@ -12,7 +12,7 @@
 	blind.icon_state = "black"
 	blind.name = " "
 	blind.screen_loc = ui_entire_screen
-	blind.invisibility = 101
+	blind.layer = 0
 	client.screen.Add( blind, flash )
 
 	if(stat != DEAD)
